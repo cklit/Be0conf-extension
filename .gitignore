@@ -1,0 +1,7 @@
+.DS_Store
+__pycache__/
+*.pem
+addon
+host/dk.cklit.zeroconf.json
+host/dk.cklit.zeroconf.firefox.json
+dist/
