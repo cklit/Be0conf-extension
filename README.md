@@ -198,14 +198,9 @@ Then click the ↻ (reload) icon on the extension's card on the browser's extens
   - **IP** / **Host**: copy the IP address or `.local` hostname.
   - **🔍**: B&O devices only, with brand-specific search on (see [Settings](#settings));
     opens the device's serial number at your search address.
-  - **⚙**: TV settings page of ASE products (`_beoremote._tcp`) with *BeoVision* in the name
-    or hostname: `http://<ip>:8081/settings`.
 - **Reboot**: right-click a B&O device (or press the context-menu key / Shift+F10 on a
   selected row) → **Reboot…** → confirm. Cancel is the default button, so Enter twice does
-  nothing. The request is sent by the local helper, only to the device's private IP:
-  - Mozart: `PUT http://<ip>/api/v1/state/reboot`
-  - ASE: `PUT http://<ip>:8080/BeoDevice/powerManagement/standby` with
-    `{"standby": {"powerState": "reboot"}}`
+  nothing. The request is sent by the local helper, only to the device's private IP.
 
   Not offered for BLGW / BLI controllers (*BLGW* or *BLI* anywhere in the name or hostname);
   those and all other devices keep the browser's normal right-click menu. On Windows, copy the updated
@@ -233,11 +228,7 @@ default and remembered.
   `https://example.com/product/` → `https://example.com/product/12345678`. Then:
   - a 🔍 field at the top of the popup (it gets the cursor when the popup opens) takes an
     8-digit serial number; spaces and other characters are ignored. Press ↓ to get to the
-    device filter;
-  - B&O rows get a 🔍 button with the device's own serial number;
-  - in the address bar, type `sn`, a space, the serial number and Enter.
-
-  Nothing is looked up until you enter an address; the extension ships without one.
+    device filter.
 
 ## Notes
 
