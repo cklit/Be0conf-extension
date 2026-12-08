@@ -33,35 +33,32 @@ script does the same (`host/zeroconf_host.ps1`). None of them needs anything ext
 
 ## Install (macOS)
 
-### 1. Register the helper (once)
+### 1. Download and install the helper (once)
 
 Open the browser you want to use at least once first; the installer only sets up
-browsers it finds.
+browsers it finds. Then open **Terminal** and paste:
 
-**Put the project in your home folder**, not in Downloads, Desktop or Documents.
-macOS doesn't let the browser start the helper from those folders, and the popup
-then says *Helper not reachable*, even though everything looks installed.
+```sh
+cd ~ && curl -fLO https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip && unzip -oq Be0conf.zip && rm Be0conf.zip && cd Be0conf && bash install.sh
+```
 
-1. Download the ZIP: **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)** from the latest
-   [release](https://github.com/cklit/Be0conf-extension/releases/latest), or the download link you
-   were given (the file may have another name, e.g. `Be0conf-extension-main.zip`). If it isn't unzipped automatically,
-   double-click it in Downloads.
-2. **Rename** the unzipped folder to `Be0conf` and **move it to your home folder**: in
-   Finder, choose **Go → Home** (⇧⌘H) and drag it there. The folder's name depends on
-   where the ZIP came from, e.g. `Be0conf-extension-main` from GitHub's **Code → Download ZIP**.
-3. Open **Terminal** and run:
-
-   ```sh
-   cd ~/Be0conf
-   bash install.sh
-   ```
-
-   Using git instead: `git clone https://github.com/cklit/Be0conf-extension.git ~/Be0conf`,
-   then `cd ~/Be0conf` and `bash install.sh`.
-
-Expected output: one `Installed for …` line per browser found (Chrome, Edge, Vivaldi,
-Brave, Chromium, Arc, Opera). Another Chromium browser? See
+This puts the `Be0conf` folder in your home folder and registers the helper. Expected
+output: one `Installed for …` line per browser found (Chrome, Edge, Vivaldi, Brave,
+Chromium, Arc, Opera). Another Chromium browser? See
 [Other Chromium browsers](#other-chromium-browsers).
+
+<details>
+<summary>Without the Terminal command</summary>
+
+1. Download **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)** and double-click it in Downloads. You get a folder
+   called `Be0conf`.
+2. Move that folder to your home folder: in Finder, choose **Go → Home** (⇧⌘H) and drag it
+   there. **Not** Downloads, Desktop or Documents: macOS doesn't let the browser start the
+   helper from those, and the popup then says *Helper not reachable*.
+3. In Terminal: `cd ~/Be0conf && bash install.sh`
+
+With git: `git clone https://github.com/cklit/Be0conf-extension.git ~/Be0conf && cd ~/Be0conf && bash install.sh`
+</details>
 
 Leave the folder where it is afterwards: moving it breaks the registration (re-run
 `bash install.sh` if you do).
@@ -91,7 +88,7 @@ Works in Chromium-based browsers like Edge, Chrome and Vivaldi.
 | Message / symptom | Fix |
 |---|---|
 | "Specified native messaging host not found" | Step 1 wasn't run, or the folder was moved. Re-run `bash install.sh`, then restart the browser. |
-| *Helper not reachable*, although `install.sh` worked | The folder is in Downloads, Desktop or Documents. Move it to your home folder (see step 1), re-run `bash install.sh`, remove the extension and load `extension` again from the new place, then quit the browser (⌘Q) and reopen it. |
+| *Helper not reachable*, although `install.sh` worked | The folder is in Downloads, Desktop or Documents. Move it to your home folder, re-run `bash install.sh`, remove the extension and load `extension` again from the new place, then quit the browser (⌘Q) and reopen it. |
 | "Access to the specified native messaging host is forbidden" | The extension ID differs from the one above. Make sure you loaded the `extension` folder itself. |
 | Empty list | Check **System Settings → Privacy & Security → Local Network** and enable your browser. |
 | Check the helper on its own | `./host/zeroconf_host.py --test` should print a list of devices. |
@@ -103,12 +100,9 @@ After editing the extension's files, click the ↻ (reload) icon on its card on 
 Nothing to install beyond the extension itself: the helper is a PowerShell
 script that ships with the download (Windows 10 or 11).
 
-1. **Download** the ZIP: **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)** from the latest
-   [release](https://github.com/cklit/Be0conf-extension/releases/latest), or the download link you
-   were given (the file may have another name, e.g. `Be0conf-extension-main.zip`). Right-click it → **Extract All…** and
-   extract it somewhere it can stay (e.g. `Documents`); moving it later means running the
-   installer again.
-2. **Install** — open the unzipped folder (and the folder inside it, if there is one) and double-click **`install.cmd`**.
+1. **Download** **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)**, right-click it → **Extract All…** and extract it
+   somewhere it can stay (e.g. `Documents`); moving it later means running the installer again.
+2. **Install** — open the extracted `Be0conf` folder (and the `Be0conf` folder inside it) and double-click **`install.cmd`**.
    - If Windows says *"Windows protected your PC"*, click **More info → Run anyway**.
    - A window shows the result and should end with `Found N device(s)` and `Done!`.
      Press any key to close it.
@@ -116,7 +110,7 @@ script that ships with the download (Windows 10 or 11).
    1. Type `edge://extensions`, `chrome://extensions` or `vivaldi://extensions` in the address bar and press Enter.
    2. Turn on **Developer mode** (a switch in the top-right corner; in Edge it's in the left sidebar).
    3. Click **Load unpacked**.
-   4. Select the `extension` folder inside the unzipped folder, then click **Select Folder**.
+   4. Select the `extension` folder inside `Be0conf`, then click **Select Folder**.
    5. The card "Be0conf" appears. Its ID should be
       `nkneakelhbclnhofolmpciandgmadeki`.
 4. **Use it**
@@ -143,17 +137,14 @@ Snap); the installer warns if it finds one. The helper needs Python 3, which pra
 every desktop Linux has.
 
 1. Open the browser you want to use at least once (the installer only sets up browsers it finds).
-2. Download the ZIP: **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)** from the latest
-   [release](https://github.com/cklit/Be0conf-extension/releases/latest), or the download link you
-   were given (the file may have another name, e.g. `Be0conf-extension-main.zip`). Unzip it, rename
-   the folder (e.g. `Be0conf-extension-main`) to `Be0conf` and move it to your home folder,
-   then in a terminal:
+2. In a terminal, paste:
 
    ```sh
-   cd ~/Be0conf
-   bash install.sh
+   cd ~ && curl -fLO https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip && unzip -oq Be0conf.zip && rm Be0conf.zip && cd Be0conf && bash install.sh
    ```
 
+   No `curl`? Use `wget https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip` instead of `curl -fLO …`, or download the ZIP in the browser,
+   unzip it in your home folder and run `cd ~/Be0conf && bash install.sh`.
    Expected output: one `Installed for …` line per browser found.
 3. Load the extension: open `chrome://extensions` (or `edge://`, `vivaldi://`, `brave://`),
    turn on **Developer mode**, click **Load unpacked** and pick `~/Be0conf/extension`.
@@ -185,12 +176,11 @@ bash install.sh "$HOME/Library/Application Support/Arc/User Data"
 ## Updating
 
 Your browser shows the installed version on the extension's card; the newest is on the
-[releases page](https://github.com/cklit/Be0conf-extension/releases). To update, replace the folder
-with the new one and keep it in the same place, so nothing needs reinstalling:
+[releases page](https://github.com/cklit/Be0conf-extension/releases). Updating keeps the folder in the
+same place, so nothing needs reinstalling:
 
-- **macOS / Linux:** move the old `~/Be0conf` folder to the Trash, then unzip the new
-  download, rename the folder to `Be0conf` and put it in your home folder, like the first
-  time. Installed with git? Just `cd ~/Be0conf && git pull`.
+- **macOS / Linux:** paste the same Terminal command as when installing; it replaces the
+  files in `~/Be0conf`. Installed with git? `cd ~/Be0conf && git pull`.
 - **Windows:** extract the new ZIP and copy its contents over the old folder (choose
   **Replace the files in the destination**).
 
