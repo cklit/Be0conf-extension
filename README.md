@@ -107,7 +107,7 @@ script that ships with the download (Windows 10 or 11).
    - If Windows says *"Windows protected your PC"*, click **More info → Run anyway**.
    - A window shows the result and should end with `Found N device(s)` and `Done!`.
      Press any key to close it.
-
+<br>
    <details>
    <summary>Or steps 1 and 2 in one go with PowerShell</summary>
 
@@ -119,7 +119,7 @@ script that ships with the download (Windows 10 or 11).
 
    This puts the `Be0conf` folder in your user folder (`C:\Users\<name>\Be0conf`) and runs
    the installer.
-   </details>
+   </details><br>
 3. **Load the extension into your browser** (Chromium-based browsers like Edge, Chrome and Vivaldi)
    1. Type `edge://extensions`, `chrome://extensions` or `vivaldi://extensions` in the address bar and press Enter.
    2. Turn on **Developer mode** (a switch in the top-right corner; in Edge it's in the left sidebar).
