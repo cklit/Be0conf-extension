@@ -102,10 +102,24 @@ script that ships with the download (Windows 10 or 11).
 
 1. **Download** **[Be0conf.zip](https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip)**, right-click it → **Extract All…** and extract it
    somewhere it can stay (e.g. `Documents`); moving it later means running the installer again.
-2. **Install** — open the extracted `Be0conf` folder (and the `Be0conf` folder inside it) and double-click **`install.cmd`**.
+2. **Install** — open the extracted `Be0conf` folder (and the `Be0conf` folder inside it) and
+   double-click **`install.cmd`**.
    - If Windows says *"Windows protected your PC"*, click **More info → Run anyway**.
    - A window shows the result and should end with `Found N device(s)` and `Done!`.
      Press any key to close it.
+
+   <details>
+   <summary>Or steps 1 and 2 in one go with PowerShell</summary>
+
+   Open **PowerShell** (Start → type `PowerShell` → Enter) and paste:
+
+   ```powershell
+   cd ~; iwr https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip -OutFile Be0conf.zip -UseBasicParsing; Expand-Archive Be0conf.zip . -Force; del Be0conf.zip; .\Be0conf\install.cmd
+   ```
+
+   This puts the `Be0conf` folder in your user folder (`C:\Users\<name>\Be0conf`) and runs
+   the installer.
+   </details>
 3. **Load the extension into your browser** (Chromium-based browsers like Edge, Chrome and Vivaldi)
    1. Type `edge://extensions`, `chrome://extensions` or `vivaldi://extensions` in the address bar and press Enter.
    2. Turn on **Developer mode** (a switch in the top-right corner; in Edge it's in the left sidebar).
@@ -122,7 +136,7 @@ script that ships with the download (Windows 10 or 11).
 
 | Message / symptom | Fix |
 |---|---|
-| "Specified native messaging host not found" | Step 2 wasn't run, or the folder was moved. Double-click `install.cmd` again, then restart the browser. |
+| "Specified native messaging host not found" | Step 2 wasn't run, or the folder was moved. Double-click `install.cmd` again (or run the PowerShell command), then restart the browser. |
 | "Access to the specified native messaging host is forbidden" | The extension ID differs from the one above. Make sure you loaded the `extension` folder itself. |
 | Empty list | Make sure the network is set to **Private** (Settings → Network & internet → your connection), and that a third-party firewall isn't blocking PowerShell. |
 | Check the helper on its own | Double-click `install.cmd` again: it runs a test search and shows the result. |
@@ -190,7 +204,8 @@ same place, so nothing needs reinstalling:
 - **macOS / Linux:** paste the same Terminal command as when installing; it replaces the
   files in `~/Be0conf`. Installed with git? `cd ~/Be0conf && git pull`.
 - **Windows:** extract the new ZIP and copy its contents over the old folder (choose
-  **Replace the files in the destination**).
+  **Replace the files in the destination**). Installed with the PowerShell command? Just
+  paste it again.
 
 Then click the ↻ (reload) icon on the extension's card on the browser's extensions page.
 
