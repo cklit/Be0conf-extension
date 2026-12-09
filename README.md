@@ -143,8 +143,16 @@ every desktop Linux has.
    cd ~ && curl -fLO https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip && unzip -oq Be0conf.zip && rm Be0conf.zip && cd Be0conf && bash install.sh
    ```
 
-   No `curl`? Use `wget https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip` instead of `curl -fLO …`, or download the ZIP in the browser,
-   unzip it in your home folder and run `cd ~/Be0conf && bash install.sh`.
+   No `curl`? Use this one with `wget` instead:
+
+   ```sh
+   cd ~ && wget -O Be0conf.zip https://github.com/cklit/Be0conf-extension/releases/latest/download/Be0conf.zip && unzip -oq Be0conf.zip && rm Be0conf.zip && cd Be0conf && bash install.sh
+   ```
+
+   Neither works? Download the ZIP in the browser, unzip it in your home folder and run
+   `cd ~/Be0conf && bash install.sh`. If `unzip` is missing: `sudo apt install unzip`
+   (Debian/Ubuntu) or `sudo dnf install unzip` (Fedora).
+
    Expected output: one `Installed for …` line per browser found.
 3. Load the extension: open `chrome://extensions` (or `edge://`, `vivaldi://`, `brave://`),
    turn on **Developer mode**, click **Load unpacked** and pick `~/Be0conf/extension`.
