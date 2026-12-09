@@ -206,7 +206,7 @@ Then click the ↻ (reload) icon on the extension's card on the browser's extens
   - **IP** / **Host**: copy the IP address or `.local` hostname.
   - **🔍**: B&O devices only, with brand-specific search on (see [Settings](#settings));
     opens the device's serial number at your search address.
-  - **⚙**: BeoVision TVs on ASE: turns the TV on, then opens its settings page (the page
+  - **⚙**: BeoVision TVs on ASE: turns the TV on if needed, then opens its settings page (the page
     is blank while the TV is off).
 - **Reboot**: right-click a B&O device (or press the context-menu key / Shift+F10 on a
   selected row) → **Reboot…** → confirm. Cancel is the default button, so Enter twice does

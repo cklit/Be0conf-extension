@@ -156,7 +156,7 @@ li:hover .actions, li:focus-within .actions, .actions:has(.done) { opacity: 1; p
 .lookup-btn { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
 .lookup-btn:hover { color: #fff; background: var(--accent); border-color: var(--accent); }
 .copy-btn.icon-only { padding: 0 6px; }
-.copy-btn.busy { cursor: progress; }
+.copy-btn.busy { cursor: progress; }   /* waiting for the helper */
 .copy-btn.busy svg { animation: spin .8s linear infinite; }
 
 .empty { padding: 28px 20px 32px; text-align: center; color: var(--muted); }

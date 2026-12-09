@@ -434,7 +434,7 @@ function closeMenu() {
 }
 
 // ASE TV settings page (:8081) is blank while the TV is off: the helper checks the
-// power state and turns the TV on first if needed. The page opens either way.
+// power state and turns the TV on first when needed. The page opens either way.
 function wakeTv(s, done) {
   if (!s.ip) return done();
   setStatus(`Checking ${nameOf(s)}…`);

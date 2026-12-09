@@ -394,7 +394,7 @@ REBOOT = {
     "ase": ("PUT", "http://{ip}:8080/BeoDevice/powerManagement/standby",
             {"standby": {"powerState": "reboot"}}),
 }
-# ASE TV: read the power state; if it isn't "on", open the menu, which turns the TV on,
+# ASE TV: read the power state; unless it is "on", open the menu, which turns the TV on,
 # so its :8081 settings page isn't blank.
 TV_POWER = ("GET", "http://{ip}:8080/BeoDevice/powerManagement/standby", None)
 TV_MENU = ("POST", "http://{ip}:8080/BeoZone/Zone/Menu/Root", {"toBeReleased": False})

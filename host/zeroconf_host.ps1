@@ -328,7 +328,7 @@ $Reboot = @{
   mozart = @{ method = 'PUT'; path = '/api/v1/state/reboot'; port = 80; body = $null }
   ase    = @{ method = 'PUT'; path = '/BeoDevice/powerManagement/standby'; port = 8080; body = '{"standby":{"powerState":"reboot"}}' }
 }
-# ASE TV: read the power state; if it isn't "on", open the menu, which turns the TV on,
+# ASE TV: read the power state; unless it is "on", open the menu, which turns the TV on,
 # so its :8081 settings page isn't blank.
 $TvPower = @{ method = 'GET'; path = '/BeoDevice/powerManagement/standby'; port = 8080; body = $null }
 $TvMenu = @{ method = 'POST'; path = '/BeoZone/Zone/Menu/Root'; port = 8080; body = '{"toBeReleased":false}' }
