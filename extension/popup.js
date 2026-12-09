@@ -200,8 +200,15 @@ function render() {
     avatar.style.setProperty("--hue", hueFor(nameOf(s)));
 
     const info = el("div", "info");
-    const nameEl = el("div", "name", nameOf(s));
-    if (bo && serial && !nameOf(s).includes(serial)) nameEl.append(" ", el("span", "serial", `(${serial})`));
+    // B&O: "Name (serial)". A too-long name gets "…", never the serial. A name that
+    // already contains the serial only gets the brackets when it's cut off (see below).
+    const nameEl = el("div", "name");
+    nameEl.append(el("span", "label", nameOf(s)));
+    if (bo && serial) {
+      const serialEl = el("span", "serial", `(${serial})`);
+      if (nameOf(s).includes(serial)) serialEl.dataset.ifCut = "";
+      nameEl.append(serialEl);
+    }
     info.append(nameEl,
                 el("div", "addr", s.ip ? `${s.ip} · ${s.host}` : s.host));
 
@@ -237,6 +244,13 @@ function render() {
     });
     return li;
   }));
+
+  // Brackets for names that contain the serial: only where the name is cut off.
+  for (const sEl of listEl.querySelectorAll(".serial[data-if-cut]")) {
+    const label = sEl.previousElementSibling;
+    sEl.hidden = true;
+    sEl.hidden = label.scrollWidth <= label.clientWidth;
+  }
 
   emptyEl.hidden = shown.length > 0 || document.body.classList.contains("loading") && !valid.length;
   emptyEl.textContent = valid.length ? `Nothing matches “${filterEl.value}”`
@@ -293,6 +307,7 @@ function toggleSettings(open = settingsEl.hidden) {
   settingsBtn.classList.toggle("active", open);
   settingsBtn.setAttribute("aria-expanded", open);
   if (open) boToggle.focus();
+  else render();   // the list can only be measured while it's visible
 }
 settingsBtn.addEventListener("click", () => toggleSettings());
 settingsEl.addEventListener("keydown", e => {
