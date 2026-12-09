@@ -120,13 +120,20 @@ function openTab(url, e) {
 }
 
 // Small row button that opens a link (serial lookup, TV settings).
-function linkBtn(className, content, url, what) {
+// before (optional): called with a callback; the link opens once it has called back.
+function linkBtn(className, content, url, what, before) {
   const b = el("button", `copy-btn ${className}`);
   b.append(content);
   b.title = `${what}: ${url} (${IS_MAC ? "⌘" : "Ctrl+"}click: background tab)`;
   b.setAttribute("aria-label", what);
   b.tabIndex = -1;   // keyboard users open the row itself
-  b.addEventListener("click", e => openTab(url, e));
+  b.addEventListener("click", e => {
+    if (!before) return openTab(url, e);
+    if (b.classList.contains("busy")) return;
+    const background = { metaKey: e.metaKey, ctrlKey: e.ctrlKey };
+    b.classList.add("busy");
+    before(() => { b.classList.remove("busy"); openTab(url, background); });
+  });
   return b;
 }
 
@@ -217,7 +224,8 @@ function render() {
     const lookupUrl = serial && lookupUrlFor(serial);
     if (lookupUrl) actions.append(linkBtn("icon-only lookup-btn", svgIcon("search", 13), lookupUrl, `Look up serial ${serial}`));
     const settingsUrl = settingsUrlFor(s);
-    if (settingsUrl) actions.append(linkBtn("icon-only", svgIcon("gear", 13), settingsUrl, "Open TV settings"));
+    if (settingsUrl) actions.append(linkBtn("icon-only", svgIcon("gear", 13), settingsUrl, "Open TV settings",
+                                            done => wakeTv(s, done)));
     a.dataset.ip = s.ip || "";
     a.dataset.host = s.host;
     li.append(a, actions);
@@ -423,6 +431,20 @@ function closeMenu() {
   menuEl.hidden = true;
   menuReturnFocus?.focus();
   menuReturnFocus = null;
+}
+
+// ASE TV settings page (:8081) is blank while the TV is off: the helper checks the
+// power state and turns the TV on first if needed. The page opens either way.
+function wakeTv(s, done) {
+  if (!s.ip) return done();
+  setStatus(`Checking ${nameOf(s)}…`);
+  chrome.runtime.sendNativeMessage(HOST, { cmd: "tvmenu", ip: s.ip }, resp => {
+    if (chrome.runtime.lastError || !resp || !resp.ok)
+      setStatus(`Couldn't turn on ${nameOf(s)}: ${chrome.runtime.lastError?.message || resp?.error}`, true);
+    else if (resp.sent) setStatus(`Turned on ${nameOf(s)}`);
+    else render();
+    done();
+  });
 }
 
 function reboot(s) {

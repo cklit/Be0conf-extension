@@ -13,6 +13,9 @@
 #             friendly name is alsoTxt["_bangolufsen._tcp"]["fn"]).
 #   Request:  {"cmd": "reboot", "ip": "10.0.0.5", "platform": "mozart" | "ase"}
 #   Response: {"ok": true, "status": 200}   or {"ok": false, "error": "..."}
+#   Request:  {"cmd": "tvmenu", "ip": "10.0.0.5"}   (ASE TV: turn it on if it's in standby)
+#   Response: {"ok": true, "powerState": "on" | "standby" | ... | null, "sent": true | false}
+#             or {"ok": false, "error": "..."}; "sent" says whether the menu command went out
 #
 # Test from a console:  powershell -ExecutionPolicy Bypass -File zeroconf_host.ps1 --test
 param([Parameter(ValueFromRemainingArguments = $true)] $Rest)
@@ -319,23 +322,25 @@ function Get-Services([string]$ServiceType, [double]$Seconds, [string[]]$AlsoTyp
   return , @($out | Sort-Object { $_.name.ToLowerInvariant() })
 }
 
-# ---------------------------------------------------------------- reboot
-# URL and body are fixed here; the extension only chooses platform and IP.
+# ---------------------------------------------------------------- device requests
+# URL and body are fixed here; the extension only chooses request, platform and IP.
 $Reboot = @{
-  mozart = @{ path = '/api/v1/state/reboot'; port = 80; body = $null }
-  ase    = @{ path = '/BeoDevice/powerManagement/standby'; port = 8080; body = '{"standby":{"powerState":"reboot"}}' }
+  mozart = @{ method = 'PUT'; path = '/api/v1/state/reboot'; port = 80; body = $null }
+  ase    = @{ method = 'PUT'; path = '/BeoDevice/powerManagement/standby'; port = 8080; body = '{"standby":{"powerState":"reboot"}}' }
 }
-if ($env:BE0CONF_TEST_PORT) { foreach ($p in $Reboot.Values) { $p.port = [int]$env:BE0CONF_TEST_PORT } }   # tests only
+# ASE TV: read the power state; if it isn't "on", open the menu, which turns the TV on,
+# so its :8081 settings page isn't blank.
+$TvPower = @{ method = 'GET'; path = '/BeoDevice/powerManagement/standby'; port = 8080; body = $null }
+$TvMenu = @{ method = 'POST'; path = '/BeoZone/Zone/Menu/Root'; port = 8080; body = '{"toBeReleased":false}' }
+if ($env:BE0CONF_TEST_PORT) { foreach ($p in @($Reboot.Values) + $TvPower + $TvMenu) { $p.port = [int]$env:BE0CONF_TEST_PORT } }   # tests only
 
-function Invoke-Reboot([string]$Ip, [string]$Platform) {
-  if (-not $Reboot.ContainsKey($Platform)) { throw "unknown platform: $Platform" }
+function Invoke-Device([string]$Ip, $r, [switch]$Body) {
   $addr = $null
   if (-not [System.Net.IPAddress]::TryParse($Ip, [ref]$addr) -or "$addr" -ne $Ip -or -not (Test-LocalIPv4 $Ip)) {
     throw "not a local IPv4 address: $Ip"
   }
-  $r = $Reboot[$Platform]
   $req = [System.Net.HttpWebRequest]::Create("http://${Ip}:$($r.port)$($r.path)")
-  $req.Method = 'PUT'
+  $req.Method = $r.method
   $req.Proxy = $null            # never via a proxy: it could route the request off the LAN
   $req.Timeout = 5000
   $req.AllowAutoRedirect = $false
@@ -344,17 +349,47 @@ function Invoke-Reboot([string]$Ip, [string]$Platform) {
     $req.ContentType = 'application/json'
     $req.ContentLength = $bytes.Length
     $st = $req.GetRequestStream(); $st.Write($bytes, 0, $bytes.Length); $st.Close()
-  } else {
+  } elseif ($r.method -ne 'GET') {
     $req.ContentLength = 0
   }
   try {
     $resp = $req.GetResponse()
-    $code = [int]$resp.StatusCode; $resp.Close()
+    $code = [int]$resp.StatusCode
+    if ($Body) {
+      $rd = New-Object System.IO.StreamReader($resp.GetResponseStream())
+      $buf = New-Object char[] 65536
+      $text = New-Object string($buf, 0, $rd.ReadBlock($buf, 0, $buf.Length))
+      $resp.Close()
+      return $text
+    }
+    $resp.Close()
     return $code
   } catch [System.Net.WebException] {
     if ($_.Exception.Response) { throw "device answered HTTP $([int]$_.Exception.Response.StatusCode)" }
     throw "no answer from device ($($_.Exception.Message))"
   }
+}
+
+function Invoke-TvOn([string]$Ip) {
+  $state = $null
+  try {
+    $text = Invoke-Device $Ip $TvPower -Body
+  } catch {
+    if ("$_" -like 'not a local*') { throw }
+    $text = $null   # no answer: try turning it on anyway
+  }
+  if ($text) {
+    try { $state = [string](($text | ConvertFrom-Json).standby.powerState) } catch { $state = $null }
+    if (-not $state) { $state = $null }
+  }
+  if ($state -eq 'on') { return @{ ok = $true; powerState = $state; sent = $false } }
+  [void](Invoke-Device $Ip $TvMenu)
+  return @{ ok = $true; powerState = $state; sent = $true }
+}
+
+function Invoke-Reboot([string]$Ip, [string]$Platform) {
+  if (-not $Reboot.ContainsKey($Platform)) { throw "unknown platform: $Platform" }
+  return Invoke-Device $Ip $Reboot[$Platform]
 }
 
 # ---------------------------------------------------------------- messaging
@@ -395,6 +430,7 @@ while ($true) {
   if ($null -eq $body) { break }
   try {
     $msg = [System.Text.Encoding]::UTF8.GetString($body) | ConvertFrom-Json
+    if ($msg.cmd -eq 'tvmenu') { Send-Message (Invoke-TvOn ([string]$msg.ip)); continue }
     if ($msg.cmd -eq 'reboot') { Send-Message @{ ok = $true; status = (Invoke-Reboot ([string]$msg.ip) ([string]$msg.platform)) }; continue }
     if ($msg.cmd -ne 'browse') { Send-Message @{ ok = $false; error = 'unknown cmd' }; continue }
     $type = if ($msg.type) { [string]$msg.type } else { '_http._tcp' }

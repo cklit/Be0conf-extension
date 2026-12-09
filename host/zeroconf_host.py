@@ -18,6 +18,10 @@ Response: {"ok": true, "alsoTypes": [...],
 
 Request:  {"cmd": "reboot", "ip": "10.0.0.5", "platform": "mozart" | "ase"}
 Response: {"ok": true, "status": 200}   or {"ok": false, "error": "..."}
+
+Request:  {"cmd": "tvmenu", "ip": "10.0.0.5"}   (ASE TV: turn it on if it's in standby)
+Response: {"ok": true, "powerState": "on" | "standby" | ... | null, "sent": true | false}
+          or {"ok": false, "error": "..."}; "sent" says whether the menu command went out
 """
 import ipaddress
 import json
@@ -383,36 +387,64 @@ def resolve_ips(services, timeout=2.0):
     pool.shutdown(wait=False)
 
 
-# Reboot requests per B&O platform. URL and body are fixed here; the extension
-# only chooses the platform and the device's IP.
+# Requests to B&O devices. URL and body are fixed here; the extension only
+# chooses the request, the platform and the device's IP.
 REBOOT = {
-    "mozart": ("http://{ip}/api/v1/state/reboot", None),
-    "ase": ("http://{ip}:8080/BeoDevice/powerManagement/standby",
+    "mozart": ("PUT", "http://{ip}/api/v1/state/reboot", None),
+    "ase": ("PUT", "http://{ip}:8080/BeoDevice/powerManagement/standby",
             {"standby": {"powerState": "reboot"}}),
 }
+# ASE TV: read the power state; if it isn't "on", open the menu, which turns the TV on,
+# so its :8081 settings page isn't blank.
+TV_POWER = ("GET", "http://{ip}:8080/BeoDevice/powerManagement/standby", None)
+TV_MENU = ("POST", "http://{ip}:8080/BeoZone/Zone/Menu/Root", {"toBeReleased": False})
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None   # a redirect could point off the LAN: report it as an error instead
+
+
+def device_request(ip, request, want_body=False):
+    addr = ipaddress.ip_address(str(ip))
+    if addr.version != 4 or not (addr.is_private or addr.is_link_local):
+        raise ValueError("not a local IPv4 address: " + str(ip))
+    method, url, body = request
+    # No body at all (Mozart reboot): http.client then sends just "Content-Length: 0".
+    req = urllib.request.Request(url.format(ip=addr), method=method,
+                                 data=json.dumps(body).encode() if body is not None else None)
+    if body is not None:
+        req.add_header("Content-Type", "application/json")
+    # Never via a proxy: a system proxy could route the request off the LAN.
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect)
+    try:
+        with opener.open(req, timeout=5) as resp:
+            return (resp.status, resp.read(65536)) if want_body else resp.status
+    except urllib.error.HTTPError as e:
+        raise RuntimeError("device answered HTTP %d" % e.code)
+    except (urllib.error.URLError, OSError) as e:
+        raise RuntimeError("no answer from device (%s)" % getattr(e, "reason", e))
+
+
+def tv_on(ip):
+    try:
+        _, body = device_request(ip, TV_POWER, want_body=True)
+    except RuntimeError:
+        body = None   # no answer: try turning it on anyway (a bad IP still raises ValueError)
+    try:
+        state = json.loads(body)["standby"]["powerState"] if body else None
+    except (ValueError, KeyError, TypeError):
+        state = None   # unreadable answer: likewise
+    if state == "on":
+        return {"powerState": state, "sent": False}
+    device_request(ip, TV_MENU)
+    return {"powerState": state, "sent": True}
 
 
 def reboot(ip, platform):
     if platform not in REBOOT:
         raise ValueError("unknown platform: " + str(platform))
-    addr = ipaddress.ip_address(str(ip))
-    if addr.version != 4 or not (addr.is_private or addr.is_link_local):
-        raise ValueError("not a local IPv4 address: " + str(ip))
-    url, body = REBOOT[platform]
-    # No body at all for Mozart: http.client then sends just "Content-Length: 0".
-    req = urllib.request.Request(url.format(ip=addr), method="PUT",
-                                 data=json.dumps(body).encode() if body is not None else None)
-    if body is not None:
-        req.add_header("Content-Type", "application/json")
-    # Never via a proxy: a system proxy could route the request off the LAN.
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    try:
-        with opener.open(req, timeout=5) as resp:
-            return resp.status
-    except urllib.error.HTTPError as e:
-        raise RuntimeError("device answered HTTP %d" % e.code)
-    except (urllib.error.URLError, OSError) as e:
-        raise RuntimeError("no answer from device (%s)" % getattr(e, "reason", e))
+    return device_request(ip, REBOOT[platform])
 
 
 def read_message():
@@ -447,6 +479,8 @@ def main():
                               "alsoTypes": also})
             elif msg.get("cmd") == "reboot":
                 send_message({"ok": True, "status": reboot(msg.get("ip"), msg.get("platform"))})
+            elif msg.get("cmd") == "tvmenu":
+                send_message(dict(ok=True, **tv_on(msg.get("ip"))))
             else:
                 send_message({"ok": False, "error": "unknown cmd"})
         except Exception as e:  # report instead of dying silently
